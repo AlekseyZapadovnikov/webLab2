@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Лабораторная работа</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <!-- ИЗМЕНЕНИЕ №1: Добавлен атрибут 'defer', который заставит скрипт выполниться ПОСЛЕ загрузки страницы -->
+    <script defer src="/static/script.js"></script>
+</head>
+<body>
+<header>
+    <h1>Западовников Алексей Викторович, P3113, Вариант: 1702</h1>
+</header>
+<div class="container">
+    <form id="form">
+        <!-- Ваша форма остается без изменений -->
+        <div class="form-group">
+            <label>X:</label>
+            <div class="input-group">
+                <span><label for="x-4">-4</label><input type="checkbox" name="x" value="-4" id="x-4"></span>
+                <span><label for="x-3">-3</label><input type="checkbox" name="x" value="-3" id="x-3"></span>
+                <span><label for="x-2">-2</label><input type="checkbox" name="x" value="-2" id="x-2"></span>
+                <span><label for="x-1">-1</label><input type="checkbox" name="x" value="-1" id="x-1"></span>
+                <span><label for="x-0">0</label><input type="checkbox" name="x" value="0" id="x-0"></span>
+                <span><label for="x-1_">1</label><input type="checkbox" name="x" value="1" id="x-1_"></span>
+                <span><label for="x-2_">2</label><input type="checkbox" name="x" value="2" id="x-2_"></span>
+                <span><label for="x-3_">3</label><input type="checkbox" name="x" value="3" id="x-3_"></span>
+                <span><label for="x-4_">4</label><input type="checkbox" name="x" value="4" id="x-4_"></span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="y">Y:</label>
+            <input type="text" id="y" name="y" placeholder="(-3 ... 5)">
+        </div>
+        <div class="form-group">
+            <label>R:</label>
+            <div class="input-group">
+                <span><label for="r-1">1</label><input type="radio" name="r" value="1" id="r-1"></span>
+                <span><label for="r-2">2</label><input type="radio" name="r" value="2" id="r-2"></span>
+                <span><label for="r-3">3</label><input type="radio" name="r" value="3" id="r-3"></span>
+                <span><label for="r-4">4</label><input type="radio" name="r" value="4" id="r-4"></span>
+                <span><label for="r-5">5</label><input type="radio" name="r" value="5" id="r-5"></span>
+            </div>
+        </div>
+        <button type="submit">Отправить</button>
+    </form>
+    <div class="graph">
+        <canvas id="canvas" width="300" height="300"></canvas>
+    </div>
+    <table id="results">
+        <thead>
+            <tr>
+                <th>X</th>
+                <th>Y</th>
+                <th>R</th>
+                <th>Попадание</th>
+                <th>Текущее время</th>
+                <th>Время выполнения (мс)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .History}}
+            <tr>
+                <td>{{.X}}</td>
+                <td>{{.Y}}</td>
+                <td>{{.R}}</td>
+                <td>{{if .Hit}}Да{{else}}Нет{{end}}</td>
+                <td>{{.CurrentTime}}</td>
+                <td>{{.ExecTime}}</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+</div>
+
+<!-- ИЗМЕНЕНИЕ №2: Передаем данные из Go-шаблона в JavaScript -->
+<!-- Эта переменная будет доступна в script.js -->
+<script>
+    const serverRenderedHistory = {{.HistoryJSON}};
+</script>
+
+</body>
+</html>

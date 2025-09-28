@@ -1,4 +1,4 @@
 {
-    "host": "helios.cs.ifmo.ru",
+    "host": "localhost",
     "serverPort": "24488"
 }

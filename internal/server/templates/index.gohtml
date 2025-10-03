@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <title>Лабораторная работа</title>
     <link rel="stylesheet" href="/static/styles.css">
-    <!-- ИЗМЕНЕНИЕ №1: Добавлен атрибут 'defer', который заставит скрипт выполниться ПОСЛЕ загрузки страницы -->
     <script defer src="/static/script.js"></script>
 </head>
 <body>
@@ -13,7 +12,6 @@
 </header>
 <div class="container">
     <form id="form">
-        <!-- Ваша форма остается без изменений -->
         <div class="form-group">
             <label>X:</label>
             <div class="input-group">
@@ -73,8 +71,7 @@
     </table>
 </div>
 
-<!-- ИЗМЕНЕНИЕ №2: Передаем данные из Go-шаблона в JavaScript -->
-<!-- Эта переменная будет доступна в script.js -->
+
 <script>
     const serverRenderedHistory = {{.HistoryJSON}};
 </script>

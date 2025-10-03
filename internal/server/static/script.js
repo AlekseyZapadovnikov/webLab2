@@ -12,7 +12,6 @@ const scale = 30;
 const ox = canvas.width / 2;
 const oy = canvas.height / 2;
 
-// --- ИЗМЕНЕНИЕ №1: Инициализируем историю данными с сервера ---
 // Мы берем данные, которые "впечатал" сервер в HTML, или создаем пустой массив, если их нет.
 let pointsHistory = typeof serverRenderedHistory !== 'undefined' ? serverRenderedHistory : [];
 
@@ -58,7 +57,7 @@ function drawArea(r) {
     // Рисуем фигуры
     ctx.fillStyle = 'rgba(51, 153, 255, 0.5)';
 
-    // 1) Треугольник в I четверти
+    // Треугольник в I четверти
     ctx.beginPath();
     ctx.moveTo(ox, oy);
     ctx.lineTo(ox + r * scale, oy);
@@ -66,10 +65,10 @@ function drawArea(r) {
     ctx.closePath();
     ctx.fill();
 
-    // 2) Квадрат в IV четверти
+    // Квадрат в IV четверти
     ctx.fillRect(ox, oy, r * scale, r * scale);
 
-    // 3) Четверть круга в III четверти
+    // Четверть круга в III четверти
     ctx.beginPath();
     ctx.moveTo(ox, oy);
     ctx.arc(ox, oy, (r / 2) * scale, Math.PI, Math.PI / 2, true);
@@ -114,6 +113,7 @@ function addRowToTable(item) {
 // Центральная функция для отправки запроса
 function sendRequest(xVal, yVal, rVal) {
     const yNum = parseFloat(yVal);
+    // Валидация для поля Y, введенного вручную
     if (isNaN(yNum) || yVal.trim() === '' || yNum < -3 || yNum > 5) {
         alert('Некорректное значение Y. Введите число в диапазоне (-3; 5).');
         return;
@@ -130,25 +130,23 @@ function sendRequest(xVal, yVal, rVal) {
             return response.json();
         })
         .then(data => {
-            const newPoint = data[0];
-            pointsHistory.push(newPoint); // Добавляем новую точку в локальную историю
-
-            // Вместо полной перерисовки таблицы, просто добавляем новую строку
+            const newPoint = data;
+            console.log('server response:', data);
+            pointsHistory.push(newPoint);
             addRowToTable(newPoint);
 
             const r = parseFloat(rVal);
-            drawArea(r);      // Перерисовываем область
-            drawPoints();     // Рисуем все точки для текущего R
+            drawArea(r);
+            drawPoints();
         })
         .catch(error => {
+            console.log('server response:', data);
             console.error('Ошибка при отправке GET-запроса:', error);
             alert(`Ошибка запроса: ${error.message}`);
         });
 }
 
-// --- ОБРАБОТЧИКИ СОБЫТИЙ ---
-
-// 1. Отправка формы
+// Отправка формы
 form.addEventListener('submit', (e) => {
     e.preventDefault();
     const selectedX = document.querySelector('input[name="x"]:checked');
@@ -165,7 +163,7 @@ form.addEventListener('submit', (e) => {
     sendRequest(selectedX.value, yVal, selectedR.value);
 });
 
-// 2. Обработчик изменения R для перерисовки графика и точек
+// Обработчик изменения R для перерисовки графика и точек
 rRadios.forEach(radio => {
     radio.addEventListener('change', () => {
         const r = parseFloat(radio.value);
@@ -174,7 +172,7 @@ rRadios.forEach(radio => {
     });
 });
 
-// 3. Ограничение выбора X
+// Ограничение выбора X
 xCheckboxes.forEach(checkbox => {
     checkbox.addEventListener('change', () => {
         if (checkbox.checked) {
@@ -185,7 +183,36 @@ xCheckboxes.forEach(checkbox => {
     });
 });
 
-// --- ИЗМЕНЕНИЕ №2: Улучшенная первоначальная отрисовка ---
+
+// Обработчик клика по canvas для интерактивной отправки точки
+canvas.addEventListener('click', (event) => {
+    // Проверяем, установлен ли радиус.
+    const selectedR = document.querySelector('input[name="r"]:checked');
+    if (!selectedR) {
+        // Если радиус не установлен, выводим сообщение и прекращаем выполнение.
+        alert('Пожалуйста, выберите значение R, чтобы отметить точку на графике.');
+        return;
+    }
+    const rVal = selectedR.value;
+
+    // Определяем координаты клика относительно canvas.
+    // getBoundingClientRect() находит положение canvas на странице.
+    const rect = canvas.getBoundingClientRect();
+    const clickX = event.clientX - rect.left;
+    const clickY = event.clientY - rect.top;
+
+    // Переводим пиксельные координаты (clickX, clickY) в математические (xVal, yVal).
+    // Y-ось в canvas направлена вниз, поэтому для нее используем (oy - clickY).
+    const xVal = (clickX - ox) / scale;
+    const yVal = (oy - clickY) / scale;
+
+    // Отправляем координаты на сервер.
+    // Здесь мы не используем функцию sendRequest, чтобы обойти валидацию для поля Y,
+    // так как клик может быть в любой точке графика.
+    // Вместо этого мы напрямую отправляем запрос.
+    sendRequest(xVal.toFixed(3), yVal.toFixed(3), rVal);
+});
+
 window.addEventListener('load', () => {
     // Находим выбранный при загрузке R (если он есть)
     const selectedR = document.querySelector('input[name="r"]:checked');
